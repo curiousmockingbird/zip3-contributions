@@ -48,15 +48,39 @@ btnMap?.addEventListener('click', ()=>{ if(mode!== 'map'){ mode='map'; updateBut
 btnMethod?.addEventListener('click', ()=>{ if(mode!== 'method'){ mode='method'; updateButtons(); render(); }});
 
 const svg = d3.select("#zip3map");
-const width = 960, height = 520; // matches viewBox
 
-function render(){
-  svg.on('.zoom', null);
-  svg.selectAll('*').remove();
-  if(mode === 'map') renderMap(); else renderMethod();
+function computeSize(){
+  const isPortrait = window.matchMedia('(max-width: 640px), (orientation: portrait)').matches;
+  // Use a taller aspect for portrait/small screens
+  const w = isPortrait ? 700 : 960;
+  const h = isPortrait ? 980 : 520;
+  return { width: w, height: h };
 }
 
-function renderMap(){
+// Tooltip positioning helper (keeps tooltip inside container)
+function placeTooltip(event, tooltipSel){
+  const container = document.getElementById('map-container');
+  const rect = container.getBoundingClientRect();
+  const tt = tooltipSel.node();
+  const ttW = tt.offsetWidth || 0;
+  const ttH = tt.offsetHeight || 0;
+  const margin = 8;
+  let x = event.clientX - rect.left;
+  let y = event.clientY - rect.top;
+  x = Math.max(margin, Math.min(rect.width - ttW - margin, x));
+  y = Math.max(margin + ttH, Math.min(rect.height - margin, y));
+  tooltipSel.style('left', `${x}px`).style('top', `${y}px`);
+}
+
+function render(){
+  const { width, height } = computeSize();
+  svg.attr('viewBox', `0 0 ${width} ${height}`);
+  svg.on('.zoom', null);
+  svg.selectAll('*').remove();
+  if(mode === 'map') renderMap(width, height); else renderMethod(width, height);
+}
+
+function renderMap(width, height){
   // Aggregate total contribution amount by ZIP3
   const amountByZip3 = d3.rollup(contributions, v => d3.sum(v, d => d.amount), d => d.zip3);
   const totalAmt = d3.sum(amountByZip3.values());
@@ -74,7 +98,6 @@ function renderMap(){
   const uiLayer = svg.append("g").attr("class", "ui-layer");
 
   const tooltip = d3.select('#tooltip');
-  const container = document.getElementById('map-container');
 
   mapLayer.selectAll("path.zip3")
     .data(zip3.features)
@@ -92,10 +115,7 @@ function renderMap(){
       const amt = amountByZip3.get(f.properties.zip3) || 0;
       const pct = totalAmt ? (amt/totalAmt*100) : 0;
       tooltip.html(`<strong>ZIP3 ${f.properties.zip3}</strong><br>${fmtAmt(amt)} (${fmtPct(pct)}%)`);
-      const rect = container.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      tooltip.style('left', `${x}px`).style('top', `${y}px`);
+      placeTooltip(event, tooltip);
     })
     .on("mouseleave", function(){
       d3.select(this).attr("stroke", "#0b0d12").attr("stroke-width", 0.5);
@@ -126,7 +146,7 @@ function renderMap(){
   svg.call(zoom);
 }
 
-function renderMethod(){
+function renderMethod(width, height){
   // Aggregate by payment method
   const amountByMethod = d3.rollups(contributions, v => d3.sum(v, d => d.amount), d => d.method)
     .map(([method, amount]) => ({ method, amount }))
@@ -143,7 +163,6 @@ function renderMethod(){
   const g = svg.append('g').attr('transform', `translate(${cx},${cy})`);
 
   const tooltip = d3.select('#tooltip');
-  const container = document.getElementById('map-container');
 
   g.selectAll('path.slice')
     .data(pie(amountByMethod))
@@ -155,10 +174,7 @@ function renderMethod(){
     .on('mousemove', function(event, d){
       const pct = (d.data.amount/total)*100;
       tooltip.html(`<strong>${d.data.method}</strong><br>${fmtAmt(d.data.amount)} (${fmtPct(pct)}%)`);
-      const rect = container.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      tooltip.style('left', `${x}px`).style('top', `${y}px`);
+      placeTooltip(event, tooltip);
     })
     .on('mouseleave', function(){ tooltip.attr('aria-hidden','true'); });
 
@@ -198,3 +214,10 @@ function renderMethod(){
 
 // Initial render
 render();
+
+// Re-render on resize/orientation changes (debounced)
+let resizeTimer;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(render, 120);
+});

@@ -64,3 +64,22 @@ svg{display:block;width:100%;height:auto;border-radius:8px}
 .legend-title{font:600 12px/1.1 system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif; fill:var(--text)}
 .legend-axis text{fill:var(--muted);font-size:11px}
 .legend-axis path,.legend-axis line{stroke:#314056}
+
+/* Responsive tweaks */
+@media (max-width: 800px){
+  .page{margin:24px auto;padding:0 16px}
+  h1{font-size:24px}
+  .subtitle{font-size:13px}
+  .card{padding:12px 12px 6px}
+  .view-toggle{gap:6px}
+  .toggle-btn{padding:6px 9px;font-size:12px}
+}
+@media (max-width: 520px){
+  .page{margin:20px auto;padding:0 12px}
+  h1{font-size:20px}
+  .subtitle{font-size:12px}
+  .card{padding:10px 10px 4px;border-radius:10px}
+  .toggle-btn{padding:5px 8px;border-radius:7px}
+  .legend-title{font-size:11px}
+  .legend-axis text{font-size:10px}
+}
