@@ -1,13 +1,17 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Vite App</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
-  </body>
-</html>
+<body>
+  <main class="page">
+    <header class="page-header">
+      <h1>Contributions by ZIP3</h1>
+      <p id="summary" class="subtitle"></p>
+    </header>
+
+    <section class="card">
+      <div id="map-container" class="map-container">
+        <svg id="zip3map" viewBox="0 0 960 520" role="img" aria-label="Wisconsin ZIP3 contributions map"></svg>
+        <div id="tooltip" class="tooltip" role="tooltip" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>

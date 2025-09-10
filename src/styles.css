@@ -1,0 +1,58 @@
+:root{
+  --bg:#0b0d12;
+  --card:#11151c;
+  --text:#e6e9ef;
+  --muted:#9aa3b2;
+  --accent:#4f8cff;
+  --ring:#1f6feb33;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;
+  margin:0;
+  line-height:1.45;
+  color:var(--text);
+  background:radial-gradient(1200px 600px at 10% -10%, #17202d 0%, transparent 60%),
+             radial-gradient(800px 400px at 110% 20%, #1a2332 0%, transparent 60%),
+             var(--bg);
+}
+
+.page{max-width:1100px;margin:32px auto;padding:0 20px}
+.page-header{margin:8px 0 16px}
+h1{font-size:28px;letter-spacing:.2px;margin:0 0 6px}
+.subtitle{margin:0;color:var(--muted)}
+
+.card{
+  background:var(--card);
+  border:1px solid #1b2431;
+  border-radius:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);
+  padding:14px 14px 6px;
+}
+
+.map-container{position:relative}
+svg{display:block;width:100%;height:auto;border-radius:8px}
+
+.tooltip{
+  position:absolute;
+  top:0;left:0;
+  transform:translate(-50%, calc(-100% - 10px));
+  background:#0d1117;
+  color:var(--text);
+  border:1px solid #223047;
+  border-radius:8px;
+  padding:8px 10px;
+  font-size:12px;
+  pointer-events:none;
+  white-space:nowrap;
+  box-shadow:0 6px 20px rgba(0,0,0,.35);
+}
+.tooltip[aria-hidden="true"]{display:none}
+
+/* Map affordances */
+.zip3{cursor:pointer}
+.legend-title{font:600 12px/1.1 system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, sans-serif; fill:var(--text)}
+.legend-axis text{fill:var(--muted);font-size:11px}
+.legend-axis path,.legend-axis line{stroke:#314056}
