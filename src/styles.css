@@ -24,6 +24,14 @@ body{
 h1{font-size:28px;letter-spacing:.2px;margin:0 0 6px}
 .subtitle{margin:0;color:var(--muted)}
 
+.view-toggle{display:inline-flex;gap:8px;margin-top:10px}
+.toggle-btn{
+  appearance:none;border:1px solid #23324a;background:#0e1420;color:var(--text);
+  padding:6px 10px;border-radius:8px;font-size:13px;cursor:pointer;
+}
+.toggle-btn:hover{border-color:#2c3f5d}
+.toggle-btn.active{background:#152133;border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+
 .card{
   background:var(--card);
   border:1px solid #1b2431;
