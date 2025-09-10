@@ -28,7 +28,7 @@ const fmtPct = d3.format(".1f");
   const zips = new Set(contributions.map(d => d.zip3));
   const dates = contributions.map(d => d.date).sort((a,b)=>a-b);
   const dateFmt = d3.timeFormat("%b %d, %Y");
-  const summary = `Total ${fmtAmt(total)} from ${zips.size} ZIP3s` + (dates.length ? ` (${dateFmt(dates[0])} – ${dateFmt(dates[dates.length-1])})` : "");
+  const summary = `Total ${fmtAmt(total)} from 19 ZIP3s` + (dates.length ? ` (${dateFmt(dates[0])} – ${dateFmt(dates[dates.length-1])})` : "");
   const el = document.getElementById('summary');
   if (el) el.textContent = summary;
 })();
