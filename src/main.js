@@ -48,6 +48,14 @@ btnMap?.addEventListener('click', ()=>{ if(mode!== 'map'){ mode='map'; updateBut
 btnMethod?.addEventListener('click', ()=>{ if(mode!== 'method'){ mode='method'; updateButtons(); render(); }});
 
 const svg = d3.select("#zip3map");
+svg.attr('tabindex','0'); // focusable for keyboard zoom/pan
+const statusEl = document.getElementById('a11y-status');
+const btnZoomIn = document.getElementById('zoom-in');
+const btnZoomOut = document.getElementById('zoom-out');
+const btnZoomReset = document.getElementById('zoom-reset');
+
+let zoomBehavior = null;
+let currentTransform = d3.zoomIdentity;
 
 function computeSize(){
   const isPortrait = window.matchMedia('(max-width: 640px), (orientation: portrait)').matches;
@@ -77,7 +85,9 @@ function render(){
   svg.attr('viewBox', `0 0 ${width} ${height}`);
   svg.on('.zoom', null);
   svg.selectAll('*').remove();
-  if(mode === 'map') renderMap(width, height); else renderMethod(width, height);
+  const mapMode = mode === 'map';
+  setZoomControlsEnabled(mapMode);
+  if(mapMode) renderMap(width, height); else renderMethod(width, height);
 }
 
 function renderMap(width, height){
@@ -140,10 +150,13 @@ function renderMap(width, height){
   uiLayer.append("g").attr("class", "legend-axis").attr("transform", `translate(0, ${legendY+legendH})`).call(axis);
 
   // Zoom/pan
-  const zoom = d3.zoom().scaleExtent([1, 8]).on("zoom", (event) => {
-    mapLayer.attr("transform", event.transform);
+  zoomBehavior = d3.zoom().scaleExtent([1, 8]).on("zoom", (event) => {
+    currentTransform = event.transform;
+    mapLayer.attr("transform", currentTransform);
+    announce(`Zoom ${Math.round(currentTransform.k*100)}%`);
   });
-  svg.call(zoom);
+  svg.call(zoomBehavior);
+  wireZoomControls();
 }
 
 function renderMethod(width, height){
@@ -221,3 +234,41 @@ window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(render, 120);
 });
+
+// Zoom controls helpers
+function setZoomControlsEnabled(enabled){
+  [btnZoomIn, btnZoomOut, btnZoomReset].forEach(btn => {
+    if(!btn) return;
+    btn.disabled = !enabled;
+    btn.setAttribute('aria-disabled', String(!enabled));
+  });
+}
+
+function wireZoomControls(){
+  if(!(btnZoomIn && btnZoomOut && btnZoomReset)) return;
+  btnZoomIn.onclick = () => { if(zoomBehavior) svg.transition().duration(180).call(zoomBehavior.scaleBy, 1.25); };
+  btnZoomOut.onclick = () => { if(zoomBehavior) svg.transition().duration(180).call(zoomBehavior.scaleBy, 0.8); };
+  btnZoomReset.onclick = () => { if(zoomBehavior) svg.transition().duration(180).call(zoomBehavior.transform, d3.zoomIdentity); };
+
+  // Keyboard support on SVG
+  svg.on('keydown', (event) => {
+    if(mode !== 'map' || !zoomBehavior) return;
+    const key = event.key;
+    if(key === '+' || key === '=' ) { svg.transition().duration(120).call(zoomBehavior.scaleBy, 1.2); event.preventDefault(); announce('Zoom in'); }
+    else if(key === '-' || key === '_') { svg.transition().duration(120).call(zoomBehavior.scaleBy, 0.83); event.preventDefault(); announce('Zoom out'); }
+    else if(key === '0') { svg.transition().duration(120).call(zoomBehavior.transform, d3.zoomIdentity); event.preventDefault(); announce('Reset zoom'); }
+    else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(key)){
+      const step = 40/currentTransform.k; // consistent pan regardless of zoom
+      const dx = key==='ArrowLeft'?-step:key==='ArrowRight'?step:0;
+      const dy = key==='ArrowUp'?-step:key==='ArrowDown'?step:0;
+      svg.transition().duration(100).call(zoomBehavior.translateBy, dx, dy);
+      event.preventDefault();
+      announce('Pan');
+    }
+  });
+}
+
+function announce(msg){
+  if(!statusEl) return;
+  statusEl.textContent = msg;
+}

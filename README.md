@@ -1,4 +1,4 @@
-# Voces Access & Impact — ZIP3 Contributions Map
+# Voces de la Frontera — ZIP3 Contributions Map
 
 Single‑page visualization focused on contributions with two interactive views:
 - ZIP3 choropleth (default) for spatial distribution across Wisconsin ZIP3 regions
