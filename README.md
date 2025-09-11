@@ -19,9 +19,6 @@ The page uses a modern dark UI, a centered header with summary and a view toggle
 - `src/data/ContributionReport.csv`
   - Expected columns: `Date Received`, `Amount`, `Home Zip/Postal`, `Payment Method`
   - ZIP3 is derived from the first 3 digits of a normalized ZIP5 (non‑digits stripped, left‑padded to 5).
-- `src/data/zip3-wi.topo.json`
-  - TopoJSON with a `zip3` object containing features with `properties.zip3`.
-  - If you need to regenerate this file, see `scripts/build-zip3.js` (requires network/offline sources depending on your workflow).
 
 ## Key Considerations
 
@@ -36,7 +33,6 @@ The page uses a modern dark UI, a centered header with summary and a view toggle
 - Accessibility
   - SVG includes `role="img"` and an `aria-label`.
   - Tooltip uses `role="tooltip"` and toggles `aria-hidden`.
-  - Toggle buttons expose `aria-pressed` state; current interactions are pointer‑based. Consider keyboard affordances (e.g., zoom reset, focus outlines) if needed.
 
 - Data handling
   - CSV is parsed client‑side; for very large datasets consider pre‑aggregation or server‑side filtering to keep load times and memory modest.
@@ -55,26 +51,3 @@ The page uses a modern dark UI, a centered header with summary and a view toggle
 - View toggle in the header switches between:
   - Map: ZIP3 choropleth of total contributions, with zoom/pan and legend.
   - By Payment Type: Donut chart of share by payment method, with labels and legend.
-
-## Project Structure (relevant files)
-
-- `index.html` — Page layout with header, summary, map container, tooltip element.
-- `src/main.js` — Loads data, computes summary, renders choropleth, legend, tooltip, and zoom.
-- `src/main.js` also wires the view toggle and renders the Payment Method donut chart.
-- `src/styles.css` — Dark theme, layout, tooltip, and legend styles.
-- `src/data/` — CSV and TopoJSON inputs.
-- `scripts/build-zip3.js` — Utility to prepare ZIP3 TopoJSON (optional).
-
-## Customization
-
-- Colors: change D3 interpolator in `src/main.js` (e.g., `d3.interpolateMagma`) and CSS variables in `src/styles.css`.
-- Interactions: adjust/remove zoom, add a reset button, enable click‑to‑select behavior, or keyboard navigation.
-- Metrics: replace the fill metric (e.g., count of contributions instead of sum of `Amount`).
-- Payment Method view: swap the donut for a horizontal bar chart if you prefer more precise comparisons and easier label reading on smaller screens.
-
-## Known Next Steps (optional)
-
-- Add zoom reset control and keyboard shortcuts.
-- Expose a dropdown to switch metrics or filter dates.
-- Provide mobile‑friendly touch targets and a sticky legend on small screens.
-- Collapse or reposition the donut legend for phones (e.g., below chart) if needed.
